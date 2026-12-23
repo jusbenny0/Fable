@@ -1,5 +1,5 @@
 ---
-last_commit_released: a425ae7261f8f8f940065a57105fc8ff87cf7d7b
+last_commit_released: 6d29929aa44287c46082cf5e50f11ba1b21b376e
 pre_release: beta
 updaters:
   - package.json:
@@ -15,6 +15,36 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## 3.0.0-beta.2 - 2026-12-23
+
+### 🏗️ Breaking changes
+
+* *(js/ts)* Store union fields on the union object (#5505) ([6d29929a](https://github.com/fable-compiler/Fable/commit/6d29929aa44287c46082cf5e50f11ba1b21b376e))
+
+### 🚀 Features
+
+* *(all)* Support `Array.partitionWith` (#5485) ([2f4e0251](https://github.com/fable-compiler/Fable/commit/2f4e0251cb3d3898c54eec1a7170adb65bffc49b))
+* *(all)* Support List.partitionWith (#5486) ([1eb3e51d](https://github.com/fable-compiler/Fable/commit/1eb3e51db27fcdbae11701e25c5734449e4b5306))
+* *(all)* Support Set.partitionWith (#5496) ([974f59ee](https://github.com/fable-compiler/Fable/commit/974f59eea783fa33ce1b776828aa6bc72b95ceed))
+
+### 🐞 Bug Fixes
+
+* *(all)* Keep the order in `List.mapFoldBack` (#5492) ([8c4bc934](https://github.com/fable-compiler/Fable/commit/8c4bc934292dfb2efef472a2531b0b2f4b7177a6))
+* *(all)* Evaluate partial application arguments in order (#5493) ([4e49d8e8](https://github.com/fable-compiler/Fable/commit/4e49d8e8df66710434696bc376fe1e978fac2d83))
+* *(js/ts)* Call overrides of `Exception.Message` ([00893e63](https://github.com/fable-compiler/Fable/commit/00893e634933167f05901d8eec82aebbc365ecc9))
+* *(js/ts)* Show an overridden `Message` in F# exception `ToString` ([13295873](https://github.com/fable-compiler/Fable/commit/132958734f27f48816d387a42a8981bc526bd92a))
+* *(js/ts)* Let `Async.AwaitPromise` await any thenable (#5480) ([c54737a6](https://github.com/fable-compiler/Fable/commit/c54737a6ea8c91bf29d043f1a3241e6da40e4a7e))
+* *(js/ts)* Allow `String.Remove` to remove zero characters at the end (#5472) ([dc77637c](https://github.com/fable-compiler/Fable/commit/dc77637ce5e2210b48c282c996274a8940b8cbf9))
+* *(js/ts)* Add missing `StringBuilder.Append` overloads (#5491) ([1f6c669c](https://github.com/fable-compiler/Fable/commit/1f6c669c9af522f9975be1ef3cad26890e2c0a20))
+* *(js/ts)* Test seq cases of erased unions (#5495) ([fb9c173f](https://github.com/fable-compiler/Fable/commit/fb9c173f6bf60e7bf0fc9008d79ea1ef28abcfd3))
+* *(ts)* Type isArrayLike for erased union values (#5494) ([8c1b909e](https://github.com/fable-compiler/Fable/commit/8c1b909e1c49cb190e2deb9a614839923d401e1d))
+
+### ⚡ Performance Improvements
+
+* *(js/ts)* Classify chars without the Unicode table (#5479) ([1f01f683](https://github.com/fable-compiler/Fable/commit/1f01f68301ba367d9bcbfb52064894e4f16f8d0b))
+
+<strong><small>[View changes on Github](https://github.com/fable-compiler/Fable/compare/a425ae7261f8f8f940065a57105fc8ff87cf7d7b..6d29929aa44287c46082cf5e50f11ba1b21b376e)</small></strong>
 
 ## 3.0.0-beta.1 - 2026-12-17
 
