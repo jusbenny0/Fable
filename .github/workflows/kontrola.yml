@@ -1,0 +1,71 @@
+name: kontrola
+on:
+  push:
+    branches: ['ci/kontrola-fraction-matice']
+permissions:
+  contents: read
+jobs:
+  matice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [base, fix]
+    env:
+      DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: 1
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with: { fetch-depth: 0 }
+      - uses: ./.github/actions/setup-dotnet
+      - uses: ./.github/actions/setup-node
+      - if: matrix.variant == 'base'
+        run: git checkout 0a755581940f3a0fe2ebe9f14c1d12ce2ec65040 -- src/fable-library-ts/Date.ts
+      - run: mkdir -p out && git hash-object src/fable-library-ts/Date.ts > out/date-hash.txt
+      - name: net
+        run: |
+          dotnet build -c Release src/quicktest -o /tmp/net
+          for z in UTC Europe/Prague America/St_Johns; do TZ=$z dotnet /tmp/net/QuickTest.dll > out/net-${z//\//_}.txt; done
+      - name: js
+        run: |
+          npm ci
+          ./build.sh fable-library --javascript
+          dotnet run -c Release --project src/Fable.Cli -- src/quicktest --outDir temp/q-js --lang javascript --exclude Fable.Core --noCache
+          for z in UTC Europe/Prague America/St_Johns; do TZ=$z node temp/q-js/QuickTest.js > out/js-${z//\//_}.txt; done
+      - name: temporal
+        if: always()
+        run: |
+          node --version
+          dotnet run -c Release --project src/Fable.Cli -- src/quicktest --outDir temp/q-tmp --lang javascript --exclude Fable.Core --noCache --test:js-temporal
+          for z in UTC Europe/Prague America/St_Johns; do TZ=$z node temp/q-tmp/QuickTest.js > out/temporal-${z//\//_}.txt; done
+      - name: ts
+        if: always()
+        run: |
+          ./build.sh quicktest typescript --help > /dev/null 2>&1 || true
+          ./build.sh fable-library --typescript
+          mkdir -p temp/tests/TypeScript && cp tests/TypeScript/tsconfig.json temp/tests/TypeScript/
+          dotnet run -c Release --project src/Fable.Cli -- src/quicktest --outDir temp/tests/TypeScript --lang typescript --exclude Fable.Core --noCache
+          (cd temp/tests/TypeScript && npx tsc --outDir ../../q-ts)
+          M=$(find temp/q-ts -name 'QuickTest*.js' | head -1); echo "$M"
+          for z in UTC Europe/Prague America/St_Johns; do TZ=$z node "$M" > out/ts-${z//\//_}.txt; done
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "out-${{ matrix.variant }}", path: out }
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: |
+          pip install --pre fable-library
+          D=$(python -c "import fable_library,os;print(os.path.dirname(fable_library.__file__))")
+          diff "$D/date.py" src/fable-library-py/fable_library/date.py && echo SAME_DATE_PY
+          cat > /tmp/p.py <<'P'
+          from datetime import datetime
+          from fable_library import date
+          for ms in (0, 5, 60, 120, 500):
+              d = datetime(2024, 1, 2, 3, 4, 5, ms * 1000)
+              print(ms, [date.date_to_string_with_custom_format(d, "ss." + c * n, False) for c in "fF" for n in range(1, 8)])
+          P
+          python /tmp/p.py

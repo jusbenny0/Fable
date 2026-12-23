@@ -1,101 +1,74 @@
 module QuickTest
 
-// Run `dotnet fsi build.fsx quicktest` and then add tests to this file,
-// when you save they will be run automatically with latest changes in compiler.
-// When everything works, move the tests to the appropriate file in tests/Main.
-// Please don't add this file to your commits.
-
 open System
-open System.Collections.Generic
-open Fable.Core
-open Fable.Core.JsInterop
-open Fable.Core.Testing
 open System.Globalization
 
-let log (o: obj) = JS.console.log (o)
-// printfn "%A" o
+let inv = CultureInfo.InvariantCulture
+let mss = [ 0; 1; 5; 9; 10; 50; 60; 99; 100; 120; 123; 500; 990; 999 ]
 
-let equal expected actual =
-    let areEqual = expected = actual
-    printfn "%A = %A > %b" expected actual areEqual
+let f = [ for n in 1..7 -> String('f', n) ]
+let F = [ for n in 1..7 -> String('F', n) ]
 
-    if not areEqual then
-        failwithf "[ASSERT ERROR] Expected %A but got %A" expected actual
+let formats =
+    [
+        for t in f @ F do
+            t + " "
+            "ss." + t
+            "ss" + t
+            "HH:mm:ss." + t + "zzz"
+            "ss'.'" + t + "'fff'"
+            "ss\\." + t + "\\f"
+            "\"F\"" + t + "|ss," + t
+            "yyyy-MM-ddTHH:mm:ss." + t + "K"
+        "%f"
+        "%F"
+        "ss.%f"
+        "ss.%F"
+        "f F"
+        "fff.FFF"
+        "FFF.fff"
+        "ffffffff"
+        "FFFFFFFF"
+        "o"
+        "O"
+        "s"
+        "u"
+        "f"
+        "F"
+        "r"
+    ]
 
-let throwsError (expected: string) (f: unit -> 'a) : unit =
-    let success =
+let show (name: string) (g: unit -> string) =
+    let r =
         try
-            f () |> ignore
-            true
-        with e ->
-            if not <| String.IsNullOrEmpty(expected) then
-                equal e.Message expected
+            "[" + g () + "]"
+        with _ ->
+            "ERR"
 
-            false
-    // TODO better error messages
-    equal false success
+    printfn "%s => %s" name r
 
-let testCase (msg: string) f : unit =
-    try
-        printfn "%s" msg
-        f ()
-    with ex ->
-        printfn "%s" ex.Message
+let run () =
+    for ms in mss do
+        for fmt in formats do
+            let dt k y = DateTime(y, 7, 2, 3, 4, 5, ms, k)
+            show $"unspec|{ms}|{fmt}" (fun () -> (dt DateTimeKind.Unspecified 2024).ToString(fmt, inv))
+            show $"utc|{ms}|{fmt}" (fun () -> (dt DateTimeKind.Utc 2024).ToString(fmt, inv))
+            show $"local|{ms}|{fmt}" (fun () -> (dt DateTimeKind.Local 2024).ToString(fmt, inv))
+            show $"utc1950|{ms}|{fmt}" (fun () -> (dt DateTimeKind.Utc 1950).ToString(fmt, inv))
+            show $"noculture|{ms}|{fmt}" (fun () -> (dt DateTimeKind.Utc 2024).ToString(fmt))
+            show $"strformat|{ms}|{fmt}" (fun () -> String.Format("{0:" + fmt + "}", dt DateTimeKind.Utc 2024))
 
-        if
-            ex.Message <> null
-            && ex.Message.StartsWith("[ASSERT ERROR]", StringComparison.Ordinal) |> not
-        then
-            printfn "%s" (ex.StackTrace ??= "")
+            for h in [ 0.; 2.; -3.5 ] do
+                show
+                    $"dto{h}|{ms}|{fmt}"
+                    (fun () -> DateTimeOffset(2024, 7, 2, 3, 4, 5, ms, TimeSpan.FromHours h).ToString(fmt, inv))
 
-    printfn ""
+        let t = TimeOnly(3, 4, 5, ms)
+        show $"timeonly|{ms}|o" (fun () -> t.ToString("o", inv))
+        show $"timeonly|{ms}|T" (fun () -> t.ToString("T", inv))
+        let ts = TimeSpan(1, 3, 4, 5, ms)
+        show $"timespan|{ms}|c" (fun () -> ts.ToString("c", inv))
+        show $"timespan|{ms}|g" (fun () -> ts.ToString("g", inv))
+        show $"timespan|{ms}|G" (fun () -> ts.ToString("G", inv))
 
-let testCaseAsync msg f =
-    testCase
-        msg
-        (fun () ->
-            async {
-                try
-                    do! f ()
-                with ex ->
-                    printfn "%s" ex.Message
-
-                    if
-                        ex.Message <> null
-                        && ex.Message.StartsWith("[ASSERT ERROR]", StringComparison.Ordinal) |> not
-                    then
-                        printfn "%s" (ex.StackTrace ??= "")
-            }
-            |> Async.StartImmediate
-        )
-
-let throwsAnyError (f: unit -> 'a) : unit =
-    let success =
-        try
-            f () |> ignore
-            true
-        with e ->
-            printfn "Got expected error: %s" e.Message
-            false
-
-    if success then
-        printfn "[ERROR EXPECTED]"
-
-let measureTime (f: unit -> unit) : unit =
-    emitJsStatement
-        ()
-        """
-   //js
-   const startTime = process.hrtime();
-   f();
-   const elapsed = process.hrtime(startTime);
-   console.log("Ms:", elapsed[0] * 1e3 + elapsed[1] / 1e6);
-   //!js
-"""
-
-printfn "Running quick tests..."
-
-// Write here your unit test, you can later move it
-// to Fable.Tests project. For example:
-// testCase "Addition works" <| fun () ->
-//     2 + 2 |> equal 4
+run ()
