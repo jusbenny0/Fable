@@ -50,13 +50,13 @@ let show (name: string) (g: unit -> string) =
 let run () =
     for ms in mss do
         for fmt in formats do
-            let dt k y = DateTime(y, 7, 2, 3, 4, 5, ms, k)
+            let dt (k: DateTimeKind) (y: int) : DateTime = DateTime(y, 7, 2, 3, 4, 5, ms, k)
             show $"unspec|{ms}|{fmt}" (fun () -> (dt DateTimeKind.Unspecified 2024).ToString(fmt, inv))
             show $"utc|{ms}|{fmt}" (fun () -> (dt DateTimeKind.Utc 2024).ToString(fmt, inv))
             show $"local|{ms}|{fmt}" (fun () -> (dt DateTimeKind.Local 2024).ToString(fmt, inv))
             show $"utc1950|{ms}|{fmt}" (fun () -> (dt DateTimeKind.Utc 1950).ToString(fmt, inv))
             show $"noculture|{ms}|{fmt}" (fun () -> (dt DateTimeKind.Utc 2024).ToString(fmt))
-            show $"strformat|{ms}|{fmt}" (fun () -> String.Format("{0:" + fmt + "}", dt DateTimeKind.Utc 2024))
+            show $"strformat|{ms}|{fmt}" (fun () -> String.Format("{0:" + fmt + "}", box (dt DateTimeKind.Utc 2024)))
 
             for h in [ 0.; 2.; -3.5 ] do
                 show
