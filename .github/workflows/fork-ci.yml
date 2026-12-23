@@ -1,0 +1,27 @@
+name: fork-ci
+on:
+  push:
+    branches: ['ci/**']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [javascript, typescript]
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: ./.github/actions/setup-dotnet
+      - uses: ./.github/actions/setup-node
+      - run: ./build.sh test ${{ matrix.target }}
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: ./.github/actions/setup-dotnet
+      - run: dotnet tool restore
+      - run: dotnet fantomas tests/Js/Main --check
